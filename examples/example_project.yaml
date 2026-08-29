@@ -1,0 +1,37 @@
+# Example project for the §4.3 Requirements Definition workflow.
+#
+#   .venv/bin/incose draft-requirements examples/example_project.yaml
+#
+project_name: Lunar Surface Sample Return Rover
+mission: >
+  Deliver a 4-wheeled robotic rover to the lunar south pole, collect 5 kg of
+  regolith and ice-bearing samples from at least three permanently-shadowed
+  craters, and return the samples to a co-located ascent vehicle within a
+  14-day lunar daylight window.
+scope: >
+  System under definition covers the rover platform only: mobility, thermal
+  control, sample acquisition, on-board sample storage, autonomous navigation,
+  and the rover-side interface to the ascent vehicle. Excluded: launch vehicle,
+  ascent vehicle, lander, Earth-side ground segment.
+stakeholders:
+  - name: Principal Investigator
+    role: Science lead
+    concerns: >
+      Sample integrity, scientific value of the collection sites, ability to
+      revisit a target for re-sampling, data return for site selection in flight.
+  - name: Mission Operations Director
+    role: Operations
+    concerns: >
+      Day-to-day commanding workload, contact window utilisation, robustness
+      to comms blackouts, ability to safe-hold autonomously, telemetry latency.
+  - name: Thermal Subsystem Lead
+    role: Engineering
+    concerns: >
+      Maintaining electronics within survival temperature in permanently-shadowed
+      regions (~40 K), surviving the lunar night, heat rejection during daylight
+      while drilling.
+  - name: Planetary Protection Officer
+    role: Compliance
+    concerns: >
+      Forward-contamination control per COSPAR Category II requirements,
+      cleanliness of sample-contact surfaces, documented bioburden budget.

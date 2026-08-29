@@ -1,0 +1,97 @@
+# Real test fixture: Dio / pac-student-platform — the user's student-life AI assistant.
+#
+#   incose draft-needs      examples/pac_student_platform.yaml
+#   incose draft-functions  "Dio Student Life Platform"
+#   incose draft-quality    "Dio Student Life Platform"
+#   incose draft-arch       "Dio Student Life Platform"
+#
+# Extracted from /mnt/projects/dev/pac-student-platform/APP_BRIEF.md (v1.0 strategy
+# doc) plus the live stack state per memory (FastAPI + Node web + FalkorDB + Mongo
+# + Redis, post Neo4j→FalkorDB migration). Scope is locked to the Phase-1 MVP so
+# the requirements pipeline gets a tractable but realistic exercise.
+project_name: Dio Student Life Platform
+mission: >
+  Consolidate a student's complete academic life — coursework, assignments,
+  exams, concept-level weaknesses, learning goals, study plan, calendar and
+  email — into a single agentic interface that thinks for the student. Every
+  decision (what's urgent, what to study next, which weaknesses matter, how
+  to remediate them, how to write the next email) is made by an LLM agent
+  reasoning over a knowledge graph anchored to the Student node; no rules,
+  no hardcoded priorities. Dio aims to make the LMS feel like a private
+  tutor rather than a portal — so the student trusts Dio's judgement and
+  completes work in-app rather than escaping to Canvas or email.
+scope: >
+  System under definition is the running Dio platform as of 2026-05-20:
+  FastAPI backend + Node.js multi-agent orchestrator on top of FalkorDB
+  (knowledge graph) + MongoDB (raw documents) + Redis (sessions). LLM
+  reasoning runs locally on Qwen-3.6-27B with an Anthropic→OpenAI shim so
+  the TypeScript agents need no code changes. In scope:
+  multi-vendor LMS ingestion (Canvas, Brightspace, Webcourses live; Blackboard,
+  Moodle, D2L, Schoology mapped); per-institution Okta login skills;
+  OAuth2 via Google and Microsoft; syllabus extraction; Qwen-driven material
+  extraction; concept-level weakness rollups feeding a RAG-grounded Coach;
+  a remediation-aware study scheduler that writes :StudyBlock nodes scored
+  by points × proximity × concept centrality and clustered within 5-day
+  windows; OECD-Learning-Compass alignment via :LearningGoal and
+  :StudentValue nodes that every agent must reference; in-app email
+  problem-solving and additive-only calendar coordination; a unified
+  /dio/overview dashboard combining time-bucketed work, analytics, and
+  streaks in a single round-trip; video transcription; full-screen in-app
+  reading so students never leave Dio to do the work. Excluded:
+  dining/menu and campus-event integration (Phase 2); behavioural-data
+  monetisation pipeline (Phase 3); native iOS/Android (web-first only);
+  any SIS integration that needs per-institution partnership agreements.
+stakeholders:
+  - name: Student End User
+    role: Primary user — undergraduate or high-school student trying to manage
+      a real academic load.
+    concerns: >
+      Wants one screen showing today's classes, what's due this week, what's
+      coming on the exam horizon, and concrete advice on what to study next.
+      Hates context-switching between Canvas, email, and paper planners. Does
+      not want to manually enter anything that the LMS already knows. Trusts
+      the assistant only if its nudges are right more often than they are
+      wrong; one bad recommendation erodes confidence quickly. Cares about
+      privacy of grades and personal schedule data.
+
+  - name: Founder / Product Owner (Gio)
+    role: Voice of the student market, owns product vision and validation.
+    concerns: >
+      The MVP must be demoable to a real student in under 60 days and produce
+      a "wow" moment around the AI-driven study nudge — that's the wedge. The
+      product must survive Heritage's pilot and convert into a paid
+      institutional licence. Feature scope must stay ruthlessly focused;
+      anything beyond schedule + assignments + nudges is Phase 2 unless it
+      directly drives the wedge demo.
+
+  - name: Data Architect (Travis)
+    role: Technical lead — owns platform architecture, data model, ML model
+      selection, infrastructure.
+    concerns: >
+      The system must be agentic-by-design (no rules-based logic baked in),
+      with a clean separation between the conversational/orchestration layer
+      (FastAPI agents) and the persistent ontology (FalkorDB for entities,
+      Mongo for raw payloads, Redis for ephemeral state). LMS ingestion must
+      be idempotent and rate-limit-aware. The study-recommendation model
+      must be replaceable without re-architecting the agents around it. Local
+      development must mirror production via docker-compose so the team is
+      not blocked on cloud spend during MVP.
+
+  - name: Institutional Partner (Heritage / pilot school admin)
+    role: Decision-maker who authorises the LMS API access and pays for
+      institutional licensing.
+    concerns: >
+      Wants assurance that student data is handled per FERPA, that no data
+      leaves the institutional boundary without explicit consent, and that the
+      pilot can be turned off cleanly with no residual data exposure. Wants
+      a measurable engagement metric to justify renewal: did students using
+      Dio submit more assignments on time than a control cohort?
+
+  - name: LMS Integration Engineer (Canvas/Schoology partner side)
+    role: External integration counterpart — owns the API surface Dio depends
+      on, sets the rate limits, decides what scopes Dio can request.
+    concerns: >
+      Dio must not exceed Canvas API rate limits, must use OAuth scopes
+      conservatively, must degrade gracefully when the LMS is unavailable
+      (outage, maintenance, throttling). Wants Dio's traffic to be
+      identifiable in their logs and bounded in volume.
